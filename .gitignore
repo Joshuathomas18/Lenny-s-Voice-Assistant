@@ -3,9 +3,18 @@
 .env.local
 *.pem
 
-# Vendored corpus (fetched at build time; licence is NOASSERTION upstream)
+# Vendored corpus — fetched at run time by `make ingest`, not committed.
+# Upstream licence is NOASSERTION, and it is ~60 transcripts of third-party
+# content; the repo ships the loader instead of the payload.
+backend/data/
 data/raw/
 data/cache/
+
+# Local working notes and personal demo prep — not deliverables.
+PLAN.md
+docs/assignment-brief.txt
+docs/demo-script.md
+docs/demo-narration.md
 
 # Python
 __pycache__/

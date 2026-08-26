@@ -222,7 +222,34 @@ function AssistantTurn({
   )
 }
 
+/**
+ * Source cards.
+ *
+ * Not every source has a URL. The upstream corpus only publishes `post_url` for
+ * some episodes — 16 of 50 podcasts at time of writing — so roughly two thirds
+ * carry episode, speaker and timestamp but no link.
+ *
+ * Those render as plain cards rather than anchors. Previously they were anchors
+ * with `href="#"` and `target="_blank"`, which opened a blank copy of the app —
+ * worse than not being clickable, because it looked broken. Fabricating a
+ * plausible URL would be worse still: a citation that 404s undermines the one
+ * thing this product is for.
+ */
 function Citations({ citations }: { citations: Citation[] }) {
+  const body = (c: Citation) => (
+    <>
+      <span className="mt-px shrink-0 rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+        {c.marker}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium text-zinc-800">{c.title}</span>
+        <span className="block text-zinc-500">
+          {[c.speaker ?? c.guest, c.ts_start].filter(Boolean).join(' · ')}
+        </span>
+      </span>
+    </>
+  )
+
   return (
     <div className="space-y-1.5">
       <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
@@ -231,24 +258,41 @@ function Citations({ citations }: { citations: Citation[] }) {
       <ul className="space-y-1.5">
         {citations.map((c) => (
           <li key={`${c.marker}-${c.chunk_id}`}>
-            <a
-              href={c.source_url ?? '#'}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="flex items-start gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2
-                         text-xs transition hover:border-zinc-300 hover:bg-zinc-50
-                         focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
-            >
-              <span className="mt-px shrink-0 rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
-                {c.marker}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-zinc-800">{c.title}</span>
-                <span className="block text-zinc-500">
-                  {[c.speaker ?? c.guest, c.ts_start].filter(Boolean).join(' · ')}
-                </span>
-              </span>
-            </a>
+            {c.source_url ? (
+              <a
+                href={c.source_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                title="Open the original episode"
+                className="flex items-start gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2
+                           text-xs transition hover:border-zinc-300 hover:bg-zinc-50
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+              >
+                {body(c)}
+                <svg
+                  className="mt-0.5 h-3 w-3 shrink-0 text-zinc-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+                  />
+                </svg>
+              </a>
+            ) : (
+              <div
+                title="This episode has no public link in the source dataset"
+                className="flex items-start gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3 py-2 text-xs"
+              >
+                {body(c)}
+                <span className="mt-0.5 shrink-0 text-[10px] text-zinc-400">no link</span>
+              </div>
+            )}
           </li>
         ))}
       </ul>
