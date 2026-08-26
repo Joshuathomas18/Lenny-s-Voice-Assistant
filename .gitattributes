@@ -1,0 +1,15 @@
+# Normalise text files to LF in the repository.
+* text=auto eol=lf
+
+# These MUST stay LF regardless of platform. A shell script or Dockerfile checked
+# out with CRLF fails at runtime with an opaque error ("bad interpreter", or a
+# command that appears correct but is not found).
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+Makefile        text eol=lf
+*.conf          text eol=lf
+*.yml           text eol=lf
+*.sql           text eol=lf
+
+# Lockfile: generated, so keep diffs out of review.
+package-lock.json -diff linguist-generated=true

@@ -1,0 +1,27 @@
+# Runtime dependencies — pinned for reproducible evaluator builds.
+
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.4
+pydantic-settings==2.15.0
+sse-starlette==3.4.8
+
+# Postgres + vectors. Raw asyncpg over an ORM: the hybrid search query is
+# hand-written SQL (tsvector + pgvector + RRF) and reads better as SQL.
+asyncpg==0.31.0
+pgvector==0.5.0
+
+# One HTTP client for every model provider, so timeout/retry/logging behave
+# identically across Ollama, OpenAI and Anthropic.
+httpx==0.28.1
+tenacity==9.1.4
+
+# Corpus parsing (YAML frontmatter) and server-side HTML artifact scrubbing.
+PyYAML==6.0.3
+nh3==0.3.7
+
+structlog==26.1.0
+
+# Optional cloud agent runtime. Pure-Python install; needs the Claude Code CLI
+# present at runtime, so imports are guarded and it never blocks local startup.
+claude-agent-sdk==0.2.144

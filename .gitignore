@@ -1,0 +1,36 @@
+# Secrets — never commit
+.env
+.env.local
+*.pem
+
+# Vendored corpus (fetched at build time; licence is NOASSERTION upstream)
+data/raw/
+data/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local artefacts
+logs/
+*.log

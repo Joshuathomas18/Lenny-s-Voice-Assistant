@@ -1,0 +1,74 @@
+# One-command startup:  docker compose up --build
+#
+# Ollama runs on the HOST (not in this file) because it needs your GPU/CPU and
+# a model cache you already have. The api container reaches it through
+# host.docker.internal, mapped to host-gateway for Linux parity.
+#
+#   Prereqs:  ollama pull llama3.1:8b && ollama pull nomic-embed-text
+
+name: lenny-growth-assistant
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: lenny
+      POSTGRES_PASSWORD: lenny
+      POSTGRES_DB: lenny
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lenny -d lenny"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    environment:
+      # Container-internal overrides. Everything else comes from .env so the
+      # evaluator edits exactly one file.
+      DATABASE_URL: postgresql://lenny:lenny@db:5432/lenny
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      PORT: 8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      # backend/data, not ./data: DATA_DIR is relative to the app working
+      # directory, so running ingest on the host writes its cache to
+      # backend/data. Mounting the same path means host and container share one
+      # transcript cache instead of each re-downloading the corpus.
+      - ./backend/data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status==200 else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:

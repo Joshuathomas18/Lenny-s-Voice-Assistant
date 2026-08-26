@@ -1,0 +1,39 @@
+# Lint configuration.
+#
+# An explicit rule set rather than Ruff's defaults, so that a warning in CI means
+# something we actually chose to care about.
+
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # import sorting
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "RUF",  # ruff-specific
+]
+
+ignore = [
+    "E501",  # line length is enforced by the formatter, not the linter
+    # Blind `except Exception` is a deliberate pattern in this codebase, not an
+    # oversight. Health checks, provider fallback, retrieval degradation and
+    # per-document ingestion all have to convert *any* failure into a reported
+    # status rather than propagate it — that is what keeps a dead dependency from
+    # taking the whole service down. Each site logs the error with context.
+    "BLE001",
+    "B008",  # FastAPI's Depends()/Query() defaults are the framework idiom
+]
+
+[lint.per-file-ignores]
+# Tests reach into private helpers on purpose: `_is_grounded` is the grounding
+# gate, and testing it directly is more precise than testing through a query.
+"tests/*" = ["SLF001", "S101", "PLR2004"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
